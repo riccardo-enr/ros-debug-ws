@@ -1,6 +1,7 @@
 [project]
 site_name = "Nvim ROS 2 Debug"
 site_description = "Debugging ROS 2 C++ nodes in Neovim with nvim-dap and gdb, with an AI agent that can drive the same session."
+site_url = "https://riccardo-enr.github.io/ros-debug-ws/"
 repo_url = "https://github.com/riccardo-enr/ros-debug-ws"
 exclude_docs = "plan/"
 
