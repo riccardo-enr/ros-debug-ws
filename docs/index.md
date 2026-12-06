@@ -34,6 +34,12 @@ flowchart LR
 | [Launch files and attach](launch-attach.md) | Nodes started by `ros2 launch`, attach, gdbserver |
 | [gdb in the terminal](gdb-terminal.md)      | Fallback when Neovim is not around (SSH, robot)   |
 
+**PX4 and Gazebo**
+
+| Page                                     | What it covers                                            |
+| ---------------------------------------- | --------------------------------------------------------- |
+| [Setup: PX4 SITL and Gazebo](setup-px4.md) | PX4 v1.18, Gazebo Harmonic, XRCE agent, uavlib-ros2 Debug |
+
 **AI assistance**
 
 | Page                                                | What it covers                                        |

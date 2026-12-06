@@ -14,6 +14,9 @@ nav = [
     { "Launch files and attach" = "launch-attach.md" },
     { "gdb in the terminal" = "gdb-terminal.md" },
   ] },
+  { "PX4 and Gazebo" = [
+    { "Setup: PX4 SITL and Gazebo" = "setup-px4.md" },
+  ] },
   { "AI assistance" = [
     { "Agent-driven nvim-dap session" = "ai-live-session.md" },
     { "Crash triage with batch gdb" = "ai-crash-triage.md" },
