@@ -78,11 +78,11 @@ cd $WS && colcon build --packages-select crash_demo --cmake-args -DCMAKE_BUILD_T
 `RelWithDebInfo` also works, but expect `<optimized out>` variables and jumpy
 stepping.
 
-`CMAKE_EXPORT_COMPILE_COMMANDS=ON` writes `build/compile_commands.json`. Link
+`CMAKE_EXPORT_COMPILE_COMMANDS=ON` writes `build/crash_demo/compile_commands.json`. Link
 it at the repo root so clangd finds the ROS headers:
 
 ```sh
-ln -sf build/compile_commands.json $WS/compile_commands.json
+ln -sf $WS/build/crash_demo/compile_commands.json $WS/compile_commands.json
 ```
 
 ## The test node
