@@ -1,0 +1,51 @@
+[project]
+site_name = "Nvim ROS 2 Debug"
+site_description = "Debugging ROS 2 C++ nodes in Neovim with nvim-dap and gdb, with an AI agent that can drive the same session."
+repo_url = "https://github.com/riccardo-enr/ros-debug-ws"
+exclude_docs = "plan/"
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Setup" = "setup.md" },
+  { "Debugging in Neovim" = [
+    { "nvim-dap" = "nvim-dap.md" },
+    { "Launch files and attach" = "launch-attach.md" },
+    { "gdb in the terminal" = "gdb-terminal.md" },
+  ] },
+  { "AI assistance" = [
+    { "Agent-driven nvim-dap session" = "ai-live-session.md" },
+    { "Crash triage with batch gdb" = "ai-crash-triage.md" },
+    { "Prompts and guardrails" = "ai-prompts.md" },
+  ] },
+  { "Troubleshooting" = "troubleshooting.md" },
+  { "References" = "references.md" },
+]
+
+[project.theme]
+features = ["content.code.copy", "content.tabs.link", "navigation.sections"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "material/brightness-7"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "material/brightness-4"
+toggle.name = "Light mode"
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+[project.markdown_extensions.pymdownx.inlinehilite]
+
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
