@@ -39,6 +39,7 @@ flowchart LR
 | Page                                     | What it covers                                            |
 | ---------------------------------------- | --------------------------------------------------------- |
 | [Setup: PX4 SITL and Gazebo](setup-px4.md) | PX4 v1.18, Gazebo Harmonic, XRCE agent, uavlib-ros2 Debug |
+| [Debugging nodes with PX4](px4-debugging.md) | Breakpoint = offboard-loss failsafe, silent PX4 bugs, gdb on PX4 |
 
 **AI assistance**
 
