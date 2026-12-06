@@ -13,8 +13,8 @@ from rich.text import Text
 IMG = Path(__file__).resolve().parent.parent / "docs" / "img"
 TITLES = {
     "01-breakpoint": "Conditional breakpoint on line 39 (count_ == 5)",
-    "02-stopped": 'Stopped on tick 5: name = "imu"',
-    "03-null": "After F10: s = 0x0",
+    "02-stopped": 'Stopped on tick 5: name = "imu", watch sensors_.size() = 2',
+    "03-null": "After F10: s = 0x0, sensors_.size() = 3",
     "04-segfault": "After F10 again: SIGSEGV in Sensor::read (this=0x0)",
 }
 

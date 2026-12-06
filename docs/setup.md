@@ -1,7 +1,8 @@
 # Setup
 
-You need ROS 2 Jazzy, gdb 14 or newer (for its built-in DAP server), colcon,
-and Neovim 0.10+ if you want the visual session. Pick the tab that matches the
+You need ROS 2 Jazzy, gdb, colcon, and for the visual session Neovim 0.10+
+with the cpptools debug adapter (`:MasonInstall cpptools`, see
+[nvim-dap](nvim-dap.md#config)). Pick the tab that matches the
 machine.
 
 === "Ubuntu 24.04 (native)"

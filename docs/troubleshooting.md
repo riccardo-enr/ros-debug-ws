@@ -12,25 +12,6 @@ running box until it is recreated:
 distrobox enter ros2 -- sudo apt-get install -y gdb
 ```
 
-## `notStopped` popups on every start
-
-```text
-Error setting exception breakpoints: notStopped
-notStopped
-```
-
-**Cause:** gdb 15's DAP `launch` request runs the program immediately
-(`exec_and_expect_stop("run")` in gdb's `dap/launch.py`) instead of waiting for
-`configurationDone`. nvim-dap then sends `setExceptionBreakpoints` and
-`configurationDone` to a running process, and gdb rejects both.
-
-**Impact:** none in practice. `setBreakpoints` is accepted while running, and
-the line 39 breakpoint was hit in every test. Breakpoints in static
-initializers before `main` could be missed.
-
-**Fix:** `dap.lua` filters messages containing `notStopped`. Remove the filter
-once your gdb is 16 or newer.
-
 ## `No stopped threads. Cannot move`
 
 A step key (`F10`/`F11`/`F12`) was pressed while the program was running (the
@@ -42,11 +23,27 @@ pause with the toolbar button.
 nvim-dap keeps breakpoints in memory per Neovim instance. Set them again after
 a restart.
 
-## `Frame is invalid` on evaluate
+## Why cpptools and not gdb's built-in DAP server
 
-Seen when sending a DAP `evaluate` request from outside Neovim while the
-session had moved on; the panes (`scopes`/`variables`) read values fine. If
-`<leader>De` shows it while stopped, use the variables or watches pane instead.
+gdb 14+ has its own DAP server (`gdb -i dap`), which nvim-dap can use with no
+extra install. This repo started with it and dropped it, because with gdb 15
+(Ubuntu 24.04) on ROS 2 nodes:
+
+- **`notStopped` errors on every start.** gdb's `launch` request runs the
+  program at once (`exec_and_expect_stop("run")` in gdb's `dap/launch.py`)
+  instead of waiting for `configurationDone`, so nvim-dap's
+  `setExceptionBreakpoints` and `configurationDone` hit a running process.
+  Breakpoints still worked.
+- **`Frame is invalid.` for every expression.** Watches, `<leader>De` and
+  `p ...` in the `dap>` console failed while stopped, and expanding `this` in
+  Scopes failed in the `unordered_map` printer. These requests select a frame
+  object gdb stored at the stop (`dap/frames.py`), which is no longer valid by
+  then. What invalidates it was not pinned down; ROS 2 nodes are
+  multi-threaded, so a thread switch is the likely trigger.
+
+cpptools drives gdb through the MI interface instead. With it, on the same
+node, watches, eval and the REPL return values and the `notStopped` errors are
+gone. Revisit the built-in server when gdb 16+ is available.
 
 ## clangd: `'rclcpp/rclcpp.hpp' file not found`
 
@@ -61,5 +58,5 @@ Neovim inside the box.
 Enable debuginfod for this session? (y or [n])
 ```
 
-Add `set debuginfod enabled off` to `~/.gdbinit`. The nvim-dap adapter already
+Add `set debuginfod enabled off` to `~/.gdbinit`. The nvim-dap config already
 passes it.

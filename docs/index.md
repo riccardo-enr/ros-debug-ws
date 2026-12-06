@@ -1,8 +1,8 @@
 # Nvim ROS 2 Debug
 
-Debugging ROS 2 Jazzy C++ nodes in Neovim: breakpoints in the gutter, variables,
-call stack and watches in panes, through nvim-dap and gdb's built-in debug
-adapter. No VS Code, no extra adapter install.
+Debugging ROS 2 Jazzy C++ nodes in Neovim: breakpoints in the gutter, variables
+and call stack in panes, through nvim-dap and gdb (via the cpptools
+adapter, the one VS Code uses). No VS Code needed.
 
 Because the debugger is driven over the Debug Adapter Protocol, the same session
 can also be driven by an AI coding agent (Claude Code, Codex, ...): it sets
@@ -18,7 +18,7 @@ flowchart LR
   subgraph nvim[Neovim]
     dap[nvim-dap] --- ui[dap-ui]
   end
-  dap -- DAP --> gdb["gdb -i dap"] --> node[ROS 2 node<br/>Debug build]
+  dap -- DAP --> cpp["cpptools"] -- MI --> gdb[gdb] --> node[ROS 2 node<br/>Debug build]
   agent[AI agent] -. "optional: RPC socket" .-> nvim
 ```
 
@@ -29,6 +29,7 @@ flowchart LR
 | Page                                        | What it covers                                    |
 | ------------------------------------------- | ------------------------------------------------- |
 | [Setup](setup.md)                           | Ubuntu native or distrobox, gdb, Debug build      |
+| [Walkthrough: crash_node](walkthrough.md) | Reproduce, backtrace, hypothesis, confirm, fix, verify |
 | [nvim-dap](nvim-dap.md)                     | Config, keys, a full session on `crash_node`      |
 | [Launch files and attach](launch-attach.md) | Nodes started by `ros2 launch`, attach, gdbserver |
 | [gdb in the terminal](gdb-terminal.md)      | Fallback when Neovim is not around (SSH, robot)   |

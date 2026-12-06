@@ -42,7 +42,7 @@ setting this repo up.
 | Breakpoint on the wrong line | A formatter reflowed the file after it was written; line numbers moved | Agent re-reads the line (`grep -n`) right before setting a breakpoint |
 | `No stopped threads. Cannot move` | Step pressed while the program was running | Check the session state (`running` / `stopped`) before stepping |
 | Breakpoints gone | Neovim was restarted; nvim-dap keeps them in memory | Agent re-sets breakpoints after any restart |
-| `notStopped` popups | gdb 15 starts the program before nvim-dap finishes setup | Harmless; filtered in `dap.lua` (see [Troubleshooting](troubleshooting.md)) |
+| `notStopped` popups, then `Frame is invalid.` in watches | gdb 15's built-in DAP server; the agent first called it harmless and guessed a cause | Exercise a UI feature end to end before documenting it; switched to cpptools |
 | Headless Neovim stuck on a swap-file prompt | A session plugin restored the file the human had open | Run headless Neovim from another directory, with `-n` |
 | `gdb: command not found` | gdb missing in the container | Put gdb in the image, not only in the running box |
 

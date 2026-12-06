@@ -12,7 +12,7 @@ flowchart LR
   subgraph N[Neovim]
     dap[nvim-dap] --- ui[dap-ui panes]
   end
-  dap -- DAP --> G["gdb -i dap"] --> P[crash_node]
+  dap -- DAP --> G["cpptools + gdb"] --> P[crash_node]
   H([Human]) -- "F5 / F10 / looks at panes" --> N
 ```
 
@@ -49,10 +49,11 @@ would act on the cursor line).
 
 ## 3. Start the session
 
-Pass the configuration directly so there are no prompts:
+Reuse the **Launch (gdb)** configuration with the program and args filled in,
+so there are no prompts:
 
 ```sh
-nvim --server /tmp/nvim-debug.sock --remote-expr 'luaeval("require(\"dap\").run({ type = \"gdb\", request = \"launch\", name = \"crash_node\", program = vim.fn.getcwd() .. \"/install/crash_demo/lib/crash_demo/crash_node\", cwd = vim.fn.getcwd() }) or \"started\"")'
+nvim --server /tmp/nvim-debug.sock --remote-expr 'luaeval("require(\"dap\").run(vim.tbl_extend(\"force\", require(\"dap\").configurations.cpp[1], { program = vim.fn.getcwd() .. \"/install/crash_demo/lib/crash_demo/crash_node\", args = {} })) or \"started\"")'
 ```
 
 dap-ui opens, the node runs, and on tick 5 it stops at line 39. This is what
@@ -103,6 +104,6 @@ nvim --server /tmp/nvim-debug.sock --remote-expr 'luaeval("require(\"dap\").term
 !!! warning "Known rough edges"
     - The `remote-expr` one-liners are fragile to quote. Past one or two, put
       the Lua in a file and run `--remote-expr 'luaeval("dofile(\"/path/x.lua\")")'`.
-    - An `evaluate` request sent from outside answered `Frame is invalid` once
-      the session had moved on. Prefer `scopes`/`variables`.
+    - Long libstdc++ type names fill dap-ui's side panes. Cast in watches,
+      e.g. `(int)sensors_.size()`.
     - Breakpoints live in that Neovim instance only. A restart loses them.

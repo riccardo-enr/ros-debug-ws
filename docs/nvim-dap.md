@@ -1,7 +1,7 @@
 # nvim-dap
 
-Visual debugging in Neovim: breakpoints in the gutter, variables, call stack
-and watches in panes. It is also the surface the agent drives in
+Visual debugging in Neovim: breakpoints in the gutter, variables and call
+stack in panes. It is also the surface the agent drives in
 [Agent-driven nvim-dap session](ai-live-session.md).
 
 ## How it fits together
@@ -9,7 +9,7 @@ and watches in panes. It is also the surface the agent drives in
 ```mermaid
 sequenceDiagram
   participant N as nvim-dap
-  participant G as gdb -i dap
+  participant G as cpptools + gdb
   participant P as crash_node
   N->>G: initialize, launch(program)
   G->>P: run
@@ -22,17 +22,27 @@ sequenceDiagram
   G-->>N: stopped, s = 0x0
 ```
 
-No extra adapter is needed: gdb 14+ speaks DAP itself with `gdb -i dap`.
+The adapter is [cpptools](https://github.com/microsoft/vscode-cpptools)
+(`OpenDebugAD7`, the same one VS Code uses), which drives gdb through its MI
+interface. Install it once with `:MasonInstall cpptools`.
+
+!!! note "Why not gdb's built-in DAP server (`gdb -i dap`)?"
+    It needs no install, but with gdb 15 (Ubuntu 24.04) Watches, eval and the
+    REPL fail with `Frame is invalid.` on ROS 2 nodes, and every start shows
+    `notStopped` errors. See [Troubleshooting](troubleshooting.md#why-cpptools-and-not-gdbs-built-in-dap-server).
 
 ## Config
 
 A lazy.nvim spec; save it as `lua/plugins/dap.lua` in your Neovim config.
 
 ```lua
--- C++ debugging through gdb's built-in DAP server (gdb >= 14, `gdb -i dap`).
--- ROS 2: start nvim after `source install/setup.bash`, so gdb inherits the
--- ROS environment. Build with -DCMAKE_BUILD_TYPE=Debug.
+-- C++ debugging with gdb through cpptools (OpenDebugAD7, `:MasonInstall cpptools`).
+-- Not gdb's own DAP server: with gdb 15 its evaluate (watches, eval, REPL)
+-- fails with "Frame is invalid." on multi-threaded ROS 2 nodes.
+-- ROS 2: start nvim after `source install/setup.bash` (inside the distrobox),
+-- so gdb inherits the ROS environment. Build with -DCMAKE_BUILD_TYPE=Debug.
 
+-- Default the program prompt to the colcon install dir of this workspace.
 local function pick_program()
   local guess = vim.fn.glob(vim.fn.getcwd() .. "/install/*/lib/*/", false, true)[1]
     or (vim.fn.getcwd() .. "/")
@@ -52,7 +62,11 @@ return {
       { "<F11>", function() require("dap").step_into() end, desc = "Debug: step into" },
       { "<F12>", function() require("dap").step_out() end, desc = "Debug: step out" },
       { "<leader>Db", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
-      { "<leader>DB", function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end, desc = "Conditional breakpoint" },
+      {
+        "<leader>DB",
+        function() require("dap").set_breakpoint(vim.fn.input("Condition: ")) end,
+        desc = "Conditional breakpoint",
+      },
       { "<leader>Dc", function() require("dap").run_to_cursor() end, desc = "Run to cursor" },
       { "<leader>Dl", function() require("dap").run_last() end, desc = "Rerun last" },
       { "<leader>Dt", function() require("dap").terminate() end, desc = "Terminate" },
@@ -62,39 +76,38 @@ return {
     config = function()
       local dap, dapui = require("dap"), require("dapui")
 
-      -- gdb 15's DAP `launch` runs the program before configurationDone, so
-      -- setExceptionBreakpoints/configurationDone fail with "notStopped".
-      -- Harmless: breakpoints are still set and hit. Delete with gdb >= 16.
-      local notify = vim.notify
-      vim.notify = function(msg, ...)
-        if type(msg) == "string" and msg:find("notStopped", 1, true) then return end
-        return notify(msg, ...)
-      end
-
-      dap.adapters.gdb = {
+      dap.adapters.cppdbg = {
+        id = "cppdbg",
         type = "executable",
-        command = "gdb",
-        args = { "-q", "-i", "dap", "-ex", "set debuginfod enabled off", "-ex", "set print pretty on" },
+        command = vim.fn.stdpath("data") .. "/mason/bin/OpenDebugAD7",
+      }
+      local gdb = {
+        type = "cppdbg",
+        MIMode = "gdb",
+        setupCommands = {
+          { text = "-enable-pretty-printing", ignoreFailures = true },
+          { text = "set debuginfod enabled off", ignoreFailures = true },
+        },
       }
       dap.configurations.cpp = {
-        {
+        vim.tbl_extend("force", gdb, {
           name = "Launch (gdb)",
-          type = "gdb",
           request = "launch",
           program = pick_program,
           args = function() return vim.split(vim.fn.input("Args: "), " ", { trimempty = true }) end,
           cwd = "${workspaceFolder}",
-          stopAtBeginningOfMainSubprogram = false,
-        },
-        {
+          stopAtEntry = false,
+        }),
+        vim.tbl_extend("force", gdb, {
           name = "Attach to process (gdb)",
-          type = "gdb",
           request = "attach",
-          pid = require("dap.utils").pick_process,
-        },
+          program = pick_program,
+          processId = require("dap.utils").pick_process,
+        }),
       }
       dap.configurations.c = dap.configurations.cpp
 
+      -- Open the panes when a session starts, close them when it ends.
       dap.listeners.after.event_initialized.dapui = dapui.open
       dap.listeners.before.event_terminated.dapui = dapui.close
       dap.listeners.before.event_exited.dapui = dapui.close
@@ -152,7 +165,7 @@ What each pane shows:
 | Scopes | top left | Arguments `name = "imu"`; Locals `s` is still garbage, the lookup has not run yet |
 | Breakpoints | middle left | `crash_node.cpp:39`, `Condition: count_ == 5` |
 | Stacks | lower left | `CrashNode::sample` ← `CrashNode::tick` ← timer ← executor ← `rclcpp::spin` |
-| Watches | bottom left | Empty; add expressions to track them at every stop |
+| Watches | bottom left | `(int)sensors_.size() = 2`, re-evaluated at every stop |
 | Console (REPL) | bottom middle | Program output and a `dap>` prompt |
 
 **4. Step over the lookup.** `F10`: the arrow moves to line 40, and Locals show
