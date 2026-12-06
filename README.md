@@ -1,4 +1,4 @@
-# ros-debug-ws
+# ROS Debug WS
 
 Debugging ROS 2 Jazzy C++ nodes in Neovim with nvim-dap and gdb (cpptools
 adapter). The same debug session can also be driven by an AI coding agent over
