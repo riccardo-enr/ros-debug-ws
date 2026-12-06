@@ -1,0 +1,15 @@
+build/
+install/
+log/
+logs/
+docs/plan/
+.claude/settings.local.json
+.pixi/
+__pycache__/
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+site/
+.cache/
+compile_commands.json
+CLAUDE.md
