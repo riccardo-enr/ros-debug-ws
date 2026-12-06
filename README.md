@@ -12,8 +12,9 @@ as the example.
 
 ## Quick start
 
-Ubuntu 24.04 with ROS 2 Jazzy and gdb (`sudo apt install ros-jazzy-desktop
-ros-dev-tools gdb`). Other distros: see [Setup](docs/setup.md) for distrobox.
+Ubuntu 24.04 with ROS 2 Jazzy and gdb
+(`sudo apt install ros-jazzy-desktop ros-dev-tools gdb`). Other distros: see
+[Setup](docs/setup.md) for distrobox.
 
 ```sh
 source /opt/ros/jazzy/setup.bash
@@ -27,10 +28,10 @@ Then follow the [walkthrough](docs/walkthrough.md) or the
 
 ## Layout
 
-| Path                | What                                        |
-| ------------------- | ------------------------------------------- |
-| `src/crash_demo/`   | ROS 2 package with the planted bug          |
-| `docs/`             | Zensical site, published to GitHub Pages    |
-| `tools/`            | Script that renders the session screenshots |
+| Path              | What                                        |
+| ----------------- | ------------------------------------------- |
+| `src/crash_demo/` | ROS 2 package with the planted bug          |
+| `docs/`           | Zensical site, published to GitHub Pages    |
+| `tools/`          | Script that renders the session screenshots |
 
 Docs locally: `pixi run docs`.
