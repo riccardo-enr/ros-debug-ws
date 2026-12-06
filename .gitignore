@@ -13,3 +13,4 @@ site/
 .cache/
 compile_commands.json
 CLAUDE.md
+MISTAKES.md
