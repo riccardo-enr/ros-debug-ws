@@ -1,0 +1,94 @@
+/**:
+    ros__parameters:
+        use_sim_time: true
+
+position_mppi:
+    ros__parameters:
+        control_rate_hz: 50.0 # must match dt (1/50 = 0.02 s)
+
+        # NOTE: output, use_delay_predictor and delay.tau_down_ms are
+        # intentionally NOT set here, like cc_enable below. bringup.launch.py
+        # derives all three from rate_controller:= and link_delay_ms:=, and a
+        # launch dict lands as a /** entry that a named block here would
+        # outrank -- see the note in plant/mujoco_plant.yaml. The node defaults
+        # (output "px4", predictor off, tau_down 0) are the single-process case.
+        delay:
+          alpha: 0.1      # EMA weight on each uplink-delay sample
+          tau_max_s: 0.5  # ceiling; stops a clock step rolling the state away
+
+        # --- vehicle (PX4 gz_x500) ---
+        mass: 2.0643 # [kg]
+        thrust_max_n: 34.19 # [N]
+
+        # --- disturbance feedback (offset-free MPC; HOSM wrench observer) ---
+        # Feed the observer's external-force estimate (~/external_force, NED [N],
+        # remapped in the launch file) into the rollout as d = f_ext / mass.
+        # Off by default: steady-state offset is otherwise absorbed by thrust_max_n
+        # calibration. Enable to A/B the offset-free correction. The observer's
+        # thrust_max_n must match the value above (it inverts this quadratic map).
+        use_disturbance: false
+        disturbance_timeout_s: 0.2 # ignore estimates older than this [s]
+
+        # --- MPPI sampler ---
+        # K: parallel GPU rollouts [256, 512, 1024, 2048, 4096...]
+        num_samples: 4096
+        horizon: 40 # N: prediction steps
+        dt: 0.02 # [s] -- must match control_rate_hz
+        # MPPI-Generic averages the running cost over the horizon where the
+        # hand-rolled solver summed it, so J' = J/N and lambda' = lambda/N
+        # reproduces the pre-migration weighting exactly. N = horizon = 40.
+        temperature: 0.1 # lambda -- round-1 autotune best (px4-ros2-autotune, issue #10)
+
+        # Noise std per control channel [c [m/s^2], wx [rad/s], wy, wz].
+        # Round-1 autotune best (px4-ros2-autotune, issue #10).
+        control_std: [0.855111, 0.257319, 0.239133, 0.33]
+
+        # --- control box the sampler clamps to ---
+        # c_max = thrust_max_n / mass = 34.19 / 2.0643. A plant constant, not a
+        # gain: mujoco_plant.yaml re-fits it to 26.4 on that backend.
+        c_min: 1.0 # min mass-normalised thrust [m/s^2]
+        c_max: 16.56 # max mass-normalised thrust [m/s^2]
+        # Shared by both backends, not by the axes: roll/pitch torque is arm x
+        # differential thrust (~4.6 N.m), yaw only KM/KF x total thrust
+        # (~0.2 N.m). One bound for all three buys yaw the mixer cannot afford.
+        w_max: [3.0, 3.0, 0.5] # body-rate command limit [rad/s], per axis
+
+        # --- stage cost weights ---
+        q_pos: [354.588, 354.588, 590.98]
+        q_vel: [3.28244, 3.28244, 3.28244]
+        # Yaw at 10, not 100: the vehicle spawns 90 deg off and the
+        # velocity-aligned reference asks for 45 at t=0, so zeroing that inside
+        # the horizon costs yaw rate the mixer charges 20x for. Free DOF.
+        q_att: [14.3049, 14.3049, 1.43049]
+        # The only term that costs a rate command: u = [c, wx, wy, wz] against
+        # u_hover = [g, 0, 0, 0]. 6c8a9a7 took it to 2.0 and that hurt BOTH
+        # plants: gazebo 0.10 -> 0.16 m, mujoco 0.023 -> 0.030 m. Back to 0.1.
+        r_u: 0.0216482
+
+        # --- terminal cost weights ---
+        q_pos_terminal: [500.0, 500.0, 500.0]
+        q_att_terminal: [150.0, 150.0, 150.0]
+
+        # --- covariance steering (CC-MPPI) ---
+        # Third configuration of the MPPI-Generic stack: per-iteration LTV
+        # linearisation + soft-Qf feedback gain L_k, closed-loop sampling
+        # u_k = w_k + eps_k + L_k y_k (see docs/hosm_mppi_covariance_steering.md).
+        # Independent of use_disturbance -- the two compose.
+        # NOTE: cc_enable is intentionally NOT set here. The launch file overrides
+        # it from the cc_enable:= arg (false for `pixi run hosm-mppi`, true for
+        # `pixi run hosm-cc-mppi`) via a /** wildcard params file; an explicit
+        # node-name entry here would take precedence over that wildcard and pin
+        # it, defeating the launch arg. The node default (false) applies if the
+        # launch arg is absent.
+        # Steering feedback on/off; live-toggleable via the parameter service
+        # (RViz panel), like use_disturbance. Only effective when cc_enable is
+        # true; off -> the CC solver runs open-loop (no L_k gains applied).
+        # Off by default: turn on at runtime via the RViz Covariance Steering
+        # toggle to A/B against open-loop.
+        cc_active: false
+        cc_q_state: 1.0 # per-stage deviation state weight (Q = cc_q_state * I)
+        cc_qf_pos: 50.0 # terminal NED-position deviation weight (raise to contract Sigma_f)
+        cc_r_ctrl: 0.3 # deviation control weight (R = cc_r_ctrl * I); lower to grow L (raise if u_eff saturates)
+        cc_free_fraction: 0.2 # reserved: zero-mean (free) rollout fraction (not yet wired in sampler)
+        cc_gain_stride: 1 # recompute the gains every N ticks (1 = every tick)
+        cc_viz_enable: false # publish ~/cc_viz covariance ellipsoids (open-loop vs steered)

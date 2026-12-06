@@ -17,6 +17,7 @@ nav = [
   { "PX4 and Gazebo" = [
     { "Setup: PX4 SITL and Gazebo" = "setup-px4.md" },
     { "Debugging nodes with PX4" = "px4-debugging.md" },
+    { "Walkthrough: MPPI in Gazebo" = "walkthrough-px4.md" },
   ] },
   { "AI assistance" = [
     { "Agent-driven nvim-dap session" = "ai-live-session.md" },
