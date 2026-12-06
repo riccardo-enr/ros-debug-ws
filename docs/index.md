@@ -1,18 +1,16 @@
 # Nvim ROS 2 Debug
 
-Debugging ROS 2 Jazzy C++ nodes in Neovim: breakpoints in the gutter,
-variables, call stack and watches in panes, through nvim-dap and gdb's built-in
-debug adapter. No VS Code, no extra adapter install.
+Debugging ROS 2 Jazzy C++ nodes in Neovim: breakpoints in the gutter, variables,
+call stack and watches in panes, through nvim-dap and gdb's built-in debug
+adapter. No VS Code, no extra adapter install.
 
 Because the debugger is driven over the Debug Adapter Protocol, the same session
 can also be driven by an AI coding agent (Claude Code, Codex, ...): it sets
-breakpoints, starts the node and reads variables in your Neovim while you
-watch.
+breakpoints, starts the node and reads variables in your Neovim while you watch.
 
 The repo ships a test node, `crash_demo/crash_node`, with a planted bug. On the
-5th timer tick it reads a sensor that was never registered. `operator[]`
-inserts a `nullptr`, and the dereference segfaults. Every page uses it as the
-example.
+5th timer tick it reads a sensor that was never registered. `operator[]` inserts
+a `nullptr`, and the dereference segfaults. Every page uses it as the example.
 
 ```mermaid
 flowchart LR
@@ -28,20 +26,20 @@ flowchart LR
 
 **Debugging in Neovim**
 
-| Page | What it covers |
-|---|---|
-| [Setup](setup.md) | Ubuntu native or distrobox, gdb, Debug build |
-| [nvim-dap](nvim-dap.md) | Config, keys, a full session on `crash_node` |
+| Page                                        | What it covers                                    |
+| ------------------------------------------- | ------------------------------------------------- |
+| [Setup](setup.md)                           | Ubuntu native or distrobox, gdb, Debug build      |
+| [nvim-dap](nvim-dap.md)                     | Config, keys, a full session on `crash_node`      |
 | [Launch files and attach](launch-attach.md) | Nodes started by `ros2 launch`, attach, gdbserver |
-| [gdb in the terminal](gdb-terminal.md) | Fallback when Neovim is not around (SSH, robot) |
+| [gdb in the terminal](gdb-terminal.md)      | Fallback when Neovim is not around (SSH, robot)   |
 
 **AI assistance**
 
-| Page | What it covers |
-|---|---|
+| Page                                                | What it covers                                        |
+| --------------------------------------------------- | ----------------------------------------------------- |
 | [Agent-driven nvim-dap session](ai-live-session.md) | The agent controls your Neovim debug session over RPC |
-| [Crash triage with batch gdb](ai-crash-triage.md) | The agent gets a backtrace and locals without a UI |
-| [Prompts and guardrails](ai-prompts.md) | What to ask, what to check, failure modes seen |
+| [Crash triage with batch gdb](ai-crash-triage.md)   | The agent gets a backtrace and locals without a UI    |
+| [Prompts and guardrails](ai-prompts.md)             | What to ask, what to check, failure modes seen        |
 
 ## Quick start
 

@@ -127,13 +127,42 @@ which-key spec in another file replaces the list instead of merging it.
 
 ## Manual walkthrough on crash_node
 
-1. Cursor on line 39 (`Sensor *s = sensors_[name];`), `<leader>DB`, type
-   `count_ == 5`. A plain `F9` would stop on every tick.
-2. `F5`, **Launch (gdb)**, append `crash_node` to the program path, Enter,
-   Enter (no args).
-3. Ticks 1-4 log in the console. On tick 5 the session stops at line 39, and
-   the toolbar shows ▷ (stopped) instead of ⏸ (running).
-4. Variables pane: `name = "imu"`.
-5. `F10`: Locals show `s = 0x0`.
-6. `F10`: SIGSEGV, the stack pane shows `Sensor::read (this=0x0)`.
-7. `<leader>Dt` to stop.
+The screenshots are real captures of this session (regenerate with
+`pixi run screens`).
+
+**1. Set the breakpoint.** Cursor on line 39 (`Sensor *s = sensors_[name];`),
+`<leader>DB`, type `count_ == 5`. A plain `F9` would stop on every tick. The
+`C` sign in the gutter marks a conditional breakpoint.
+
+![Conditional breakpoint on line 39](img/01-breakpoint.svg)
+
+**2. Start.** `F5`, **Launch (gdb)**, append `crash_node` to the program path,
+Enter, Enter (no args).
+
+**3. It stops on tick 5.** Ticks 1-4 log in the console (bottom). The arrow
+`→ 39` marks the current line, and the toolbar shows ▷ (stopped) instead of ⏸
+(running).
+
+![Stopped on line 39, tick 5](img/02-stopped.svg)
+
+What each pane shows:
+
+| Pane | Position | Here |
+|---|---|---|
+| Scopes | top left | Arguments `name = "imu"`; Locals `s` is still garbage, the lookup has not run yet |
+| Breakpoints | middle left | `crash_node.cpp:39`, `Condition: count_ == 5` |
+| Stacks | lower left | `CrashNode::sample` ← `CrashNode::tick` ← timer ← executor ← `rclcpp::spin` |
+| Watches | bottom left | Empty; add expressions to track them at every stop |
+| Console (REPL) | bottom middle | Program output and a `dap>` prompt |
+
+**4. Step over the lookup.** `F10`: the arrow moves to line 40, and Locals show
+`s = 0x0`. `operator[]` just inserted a null pointer for `"imu"`.
+
+![After F10: s is null](img/03-null.svg)
+
+**5. Step into the crash.** `F10` again: SIGSEGV. The stack's top frame is
+`Sensor::read` at line 17, and Arguments show `this = 0x0`.
+
+![SIGSEGV in Sensor::read](img/04-segfault.svg)
+
+**6. Stop.** `<leader>Dt`.

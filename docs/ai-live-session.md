@@ -55,7 +55,10 @@ Pass the configuration directly so there are no prompts:
 nvim --server /tmp/nvim-debug.sock --remote-expr 'luaeval("require(\"dap\").run({ type = \"gdb\", request = \"launch\", name = \"crash_node\", program = vim.fn.getcwd() .. \"/install/crash_demo/lib/crash_demo/crash_node\", cwd = vim.fn.getcwd() }) or \"started\"")'
 ```
 
-dap-ui opens, the node runs, and on tick 5 it stops at line 39.
+dap-ui opens, the node runs, and on tick 5 it stops at line 39. This is what
+the human sees after steps 2 and 3, both sent by the agent:
+
+![Session started by the agent, stopped on line 39](img/02-stopped.svg)
 
 ## 4. Check where it stopped
 

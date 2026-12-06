@@ -8,6 +8,8 @@ version = "0.1.0"
 [tasks]
 docs = "mkdocs serve"
 docs-build = "mkdocs build --strict"
+screens = "python tools/render_screens.py"
 
 [dependencies]
 mkdocs-material = ">=9.8.2,<10"
+rich = ">=15.0.0,<16"
