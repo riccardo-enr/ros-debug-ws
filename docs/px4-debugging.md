@@ -112,11 +112,30 @@ Three ways out, from least to most invasive:
     gz service -s /world/default/control --reqtype gz.msgs.WorldControl --reptype gz.msgs.Boolean --timeout 2000 --req 'pause: true'
     ```
 
+    In plain gdb, `source tools/gdb/pause-gz.gdb` does the same with a
+    `hook-stop` that pauses Gazebo and a `hook-continue` that resumes it.
+
 - **Use a log point** instead of a breakpoint: nvim-dap logs the expression and
   does not stop the process.
 - **Raise `COM_OF_LOSS_T`** (up to 60 s) in the PX4 shell for the session:
   `param set COM_OF_LOSS_T 30`. The sim keeps running, so the state you inspect
   is still stale by the time you continue.
+
+The clip below shows the first way out next to doing nothing.
+uavlib's vanilla MPPI is flying the figure-eight at 2 m. gdb is attached to
+the Release `position_mppi_node` and stops it with `break rcl_publish`, so no
+Debug build is needed. You can set the breakpoint while the node runs:
+`continue &` keeps the gdb prompt free.
+
+<video controls muted playsinline width="100%" src="img/gazebo-breakpoint.mp4"></video>
+
+1. **Gazebo keeps running.** One second after the hit, PX4 switches to
+   Return and climbs from 2 m to about 7 m. On `continue`, PX4 goes back to
+   Offboard, and MPPI dives at 2.1 m/s and undershoots to 1.2 to 1.5 m before
+   it settles at 2 m again.
+2. **`pause-gz.gdb` sourced.** The hit pauses Gazebo, and PX4's clock stops
+   with it: `nav_state` stays 14 and the altitude stays at 2.00 m for the whole
+   10 s stop.
 
 The Gazebo walkthrough
 ([#3](https://github.com/riccardo-enr/ros-debug-ws/issues/3)) uses the first
