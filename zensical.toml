@@ -8,6 +8,7 @@ nav = [
   { "Overview" = "index.md" },
   { "Setup" = "setup.md" },
   { "Debugging in Neovim" = [
+    { "Walkthrough: crash_node" = "walkthrough.md" },
     { "nvim-dap" = "nvim-dap.md" },
     { "Launch files and attach" = "launch-attach.md" },
     { "gdb in the terminal" = "gdb-terminal.md" },
